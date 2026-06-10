@@ -33,12 +33,11 @@ func main() {
 
 	fmt.Println(BottonUpCutRod(3))
 
-
 }
 
 // En el libro p pasa como argumento de la funcion, pero aqui dejo que se optenga por el scope,
 // debido a que es el mismo para todos los casos
-// esta funcion retorna la ganancia maxima que se le puede sacar a un rod de logitud n
+// esta funcion retorna la ganancia maxima que se le puede sacar a un rod (varilla) de logitud n
 // O(2^2) ver pagina 366
 func CutRod(n int) int {
 	if n == 0 {
@@ -62,13 +61,14 @@ func MemoizedCutRod(n int) int {
 }
 
 // O(n^2)
+// Como r es un slice no pasa como referencia a la funcion, de ahi que se pueda mutar.
 func memoizedCutRodAux(n int, r []int) int {
 	//Si la solucion esta memorizada se retorna, esto es lo que evita que se repitan calculos
 	if r[n] >= 0 {
 		return r[n]
 	}
 	var q int //Se inizializa como cero
-	if n ==      0 {
+	if n == 0 {
 		return q
 	} else {
 		q = negInf
@@ -80,9 +80,7 @@ func memoizedCutRodAux(n int, r []int) int {
 	}
 }
 
-//var p [11]int = [11]int{0, 1, 5, 8, 9, 10, 17, 17, 20, 24, 30}
-
-//Esto tambien es O(n^2) pero tiene la ventaja de no usar recursion.
+// Esto tambien es O(n^2) pero tiene la ventaja de no usar recursion.
 func BottonUpCutRod(n int) int {
 
 	//En este caso r se utiliza como memo
@@ -95,16 +93,16 @@ func BottonUpCutRod(n int) int {
 		q := negInf
 		//Este bucle resuelve el cut rod problem para cada i y va guardando la solucion en r
 		//luego va usando las soluciones anteriores para calcular las demas
-		//usa r[i - 1] para calcular r[i] hasta llegar a r[n] 
+		//usa r[i - 1] para calcular r[i] hasta llegar a r[n]
 		for i := 1; i <= j; i++ {
 			fmt.Printf("j = %v, i = %v \n", j, i)
-			//como el limite de este ciclo es que i <= i, j - i > 0 siempre, lo cual evita indices negativos.		
+			//como el limite de este ciclo es que i <= i, j - i > 0 siempre, lo cual evita indices negativos.
 			//Notece como i + j - i = j siempre
-			//aqui p[i] es el precio para la lingitud i
+			//aqui p[i] es el precio para la longitud i
 			//r[j - i] es el mejor precio que se calculo anteriormente para la ligitud j - i
 			//de esta manera se hagotan todas las posibilidades
 			//y al tomar el maximo de estos se consigue el mejor valor de venta.
-			q = max(q, p[i] + r[j - i])
+			q = max(q, p[i]+r[j-i])
 		}
 		r[j] = q
 	}

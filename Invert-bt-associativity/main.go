@@ -54,15 +54,17 @@ func main() {
 	node5.left = &node6
 	node5.rigth = &node7
 
-	//head.lookTree()
+	head.lookTree()
 	fmt.Println(head.isToTheLeft())
 	head.flipAssociativityToLeft()
 	fmt.Println(head.isToTheLeft())
-	//head.lookTree()
+	head.lookTree()
 
 	//Queda pendiente escrivir algoritmos que verifiquen la asociatividad (derecha e izquierda)
 	//Tambien el algoritmo para cambiar la asociatividad hacia la derecha.
 
+	// head2 := node{}
+	// head2.flipAssociativityToLeft()
 }
 
 func (root *node) lookTree() {
@@ -87,7 +89,9 @@ func (root *node) lookTree() {
 // esto surgio de mi estudio del libro https://craftinginterpreters.com/
 // I guess this is O(h) con h = altura del arbol, but not sure.
 func (root *node) flipAssociativityToLeft() {
-	//fmt.Println("Cambiando la asociatividad hacia la izquierda ...")
+	if root.rigth == nil {
+		return //si no hay nada a la derecha no hay nada que hacer
+	}
 	i := 1
 	for root.rigth.rigth != nil {
 		oldLeftNode := root.left

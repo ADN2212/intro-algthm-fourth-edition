@@ -17,7 +17,7 @@ func (n *node) asString() string {
 }
 
 func main() {
-	fmt.Println("Let's do")
+	fmt.Println("Cambio asociatividad del operaciones al tranformar el AST")
 
 	head := node{
 		name:     "root",
@@ -54,9 +54,11 @@ func main() {
 	node5.left = &node6
 	node5.rigth = &node7
 
-	head.lookTree()
+	//head.lookTree()
+	fmt.Println(head.isToTheLeft())
 	head.flipAssociativityToLeft()
-	head.lookTree()
+	fmt.Println(head.isToTheLeft())
+	//head.lookTree()
 
 	//Queda pendiente escrivir algoritmos que verifiquen la asociatividad (derecha e izquierda)
 	//Tambien el algoritmo para cambiar la asociatividad hacia la derecha.
@@ -75,16 +77,42 @@ func (root *node) lookTree() {
 }
 
 // este algoritmo asume que el tree esta asociado a la derecha
+// La idea aqui es la siguiente:
+// supongarmos que tenermo la operacion 2^3^4
+// la cual es asociativa hacia la deracha, es decir, se calcula como 2^(3^4)
+// al parcer transforma esto en un Abstrac syntaxt Tree que hace que el interprete ejecute primero las operaciones de la deracha y luego de la izquierda
+// si quisieramos invertir la asociatividad tendriamos que hacer que se parsee como (2^3)^4
+// lo cual implicaria transformar el AST (que para el caso es un binary tree) de manera tal que se ejecuten las operaciones que estan mas a la izquierda primero
+// este algoritmo hace dicha transformacion.
+// esto surgio de mi estudio del libro https://craftinginterpreters.com/
+// I guess this is O(h) con h = altura del arbol, but not sure.
 func (root *node) flipAssociativityToLeft() {
-	fmt.Println("Cambiando la asociatividad hacia la izquierda ...")
+	//fmt.Println("Cambiando la asociatividad hacia la izquierda ...")
 	i := 1
 	for root.rigth.rigth != nil {
 		oldLeftNode := root.left
-		newLeftNode := node{name: "intermediate node", operator: oldLeftNode.operator}
+		newLeftNode := node{name: fmt.Sprintf("IN-%v", i), operator: oldLeftNode.operator}
 		newLeftNode.left = oldLeftNode
 		newLeftNode.rigth = root.rigth.left
 		root.left = &newLeftNode
 		root.rigth = root.rigth.rigth
 		i++
 	}
+}
+
+// verifica que el grafo este ??? a la izquierda.
+func (root *node) isToTheLeft() bool {
+	//1-si el nodo no tiene hijos asumimos que esta bien
+	if root.left == nil && root.rigth == nil {
+		//fmt.Printf("%v no tiene hijos \n", root.asString())
+		return true
+	}
+	//2-el nodo de la deracha no debe tener hijos
+	if !(root.rigth.rigth == nil && root.rigth.left == nil) {
+		//fmt.Printf("%v tiene algun hijo definido \n", root.rigth.asString())
+		return false
+	}
+	//3-el nodo de la izquierda debe estar definido
+	//y repetimos recursivamente
+	return true && root.left != nil && root.left.isToTheLeft()
 }

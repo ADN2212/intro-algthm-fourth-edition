@@ -13,7 +13,7 @@ type node struct {
 }
 
 func (n *node) asString() string {
-	return fmt.Sprintf("Node(%v, %v, %v)", n.name, n.val, n.operator)
+	return fmt.Sprintf("Node(%v, %v, %v)", n.name, n.val, string(n.operator))
 }
 
 func main() {
@@ -59,12 +59,6 @@ func main() {
 	head.flipAssociativityToLeft()
 	fmt.Println(head.isToTheLeft())
 	head.lookTree()
-
-	//Queda pendiente escrivir algoritmos que verifiquen la asociatividad (derecha e izquierda)
-	//Tambien el algoritmo para cambiar la asociatividad hacia la derecha.
-
-	// head2 := node{}
-	// head2.flipAssociativityToLeft()
 }
 
 func (root *node) lookTree() {
@@ -80,11 +74,11 @@ func (root *node) lookTree() {
 
 // este algoritmo asume que el tree esta asociado a la derecha
 // La idea aqui es la siguiente:
-// supongarmos que tenermo la operacion 2^3^4
+// supongamos que tenemos la operacion 2^3^4
 // la cual es asociativa hacia la deracha, es decir, se calcula como 2^(3^4)
-// al parcer transforma esto en un Abstrac syntaxt Tree que hace que el interprete ejecute primero las operaciones de la deracha y luego de la izquierda
+// el parser transforma esto en un Abstrac syntaxt Tree que hace que el interprete ejecute primero las operaciones de derecha a izquierda,
 // si quisieramos invertir la asociatividad tendriamos que hacer que se parsee como (2^3)^4
-// lo cual implicaria transformar el AST (que para el caso es un binary tree) de manera tal que se ejecuten las operaciones que estan mas a la izquierda primero
+// lo cual implicaria transformar el AST (que para el caso es un binary tree) de manera tal que se ejecuten las operaciones de izquierda a derecha.
 // este algoritmo hace dicha transformacion.
 // esto surgio de mi estudio del libro https://craftinginterpreters.com/
 // I guess this is O(h) con h = altura del arbol, but not sure.
@@ -95,7 +89,9 @@ func (root *node) flipAssociativityToLeft() {
 	i := 1
 	for root.rigth.rigth != nil {
 		oldLeftNode := root.left
-		newLeftNode := node{name: fmt.Sprintf("IN-%v", i), operator: oldLeftNode.operator}
+		//dejo el operador de root porque estoy asumiendo que todo el tree tiene el mismo operator.
+		//en un caso de uso real este deberia ser validado.
+		newLeftNode := node{name: fmt.Sprintf("IN-%v", i), operator: root.operator}
 		newLeftNode.left = oldLeftNode
 		newLeftNode.rigth = root.rigth.left
 		root.left = &newLeftNode
@@ -104,16 +100,17 @@ func (root *node) flipAssociativityToLeft() {
 	}
 }
 
-// verifica que el grafo este ??? a la izquierda.
+// verifica que el grafo este asociado a la izquierda.
+// en este caso asociado quiere decir que su rama izquierda sea la mas profunda y la derecha solo tenga un child
+// lo que signigica que cuando el interpreter vaya a evaluar el AST, esas sea las primeras operaciones en ser calculadas.
+// ver https://craftinginterpreters.com/evaluating-expressions.html
 func (root *node) isToTheLeft() bool {
 	//1-si el nodo no tiene hijos asumimos que esta bien
 	if root.left == nil && root.rigth == nil {
-		//fmt.Printf("%v no tiene hijos \n", root.asString())
 		return true
 	}
 	//2-el nodo de la deracha no debe tener hijos
 	if !(root.rigth.rigth == nil && root.rigth.left == nil) {
-		//fmt.Printf("%v tiene algun hijo definido \n", root.rigth.asString())
 		return false
 	}
 	//3-el nodo de la izquierda debe estar definido

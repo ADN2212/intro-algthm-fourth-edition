@@ -103,6 +103,7 @@ func (root *node) flipAssociativityToLeft() {
 // verifica que el grafo este asociado a la izquierda.
 // en este caso asociado quiere decir que su rama izquierda sea la mas profunda y la derecha solo tenga un child
 // lo que signigica que cuando el interpreter vaya a evaluar el AST, esas sea las primeras operaciones en ser calculadas.
+// ver https://craftinginterpreters.com/parsing-expressions.html
 // ver https://craftinginterpreters.com/evaluating-expressions.html
 func (root *node) isToTheLeft() bool {
 	//1-si el nodo no tiene hijos asumimos que esta bien
